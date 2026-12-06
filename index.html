@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>股票股息獲利紀錄表（空白版）</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1e3a5f;
+    --primary-light: #2c5282;
+    --accent: #0d9488;
+    --accent-hover: #0f766e;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --row-hover: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.15);
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    font-size: 0.875rem;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-light {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  .btn-light:hover { background: rgba(255,255,255,0.26); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-danger {
+    background: #fee2e2;
+    color: var(--danger);
+    padding: 5px 9px;
+    font-size: 0.8rem;
+  }
+  .btn-danger:hover {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-edit {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 5px 9px;
+    font-size: 0.8rem;
+  }
+  .btn-edit:hover {
+    background: #0284c7;
+    color: #fff;
+  }
+
+  /* Summary Cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .card .label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .card .value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card .sub {
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* Yearly Breakdown Bar */
+  .yearly-bar {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .yearly-bar h3 {
+    font-size: 0.95rem;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .year-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .year-pill {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-width: 130px;
+  }
+  .year-pill:hover, .year-pill.active {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .year-pill .yr {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .year-pill .amt {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Add/Edit Form */
+  .form-panel {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .form-panel h2 {
+    font-size: 1.05rem;
+    color: var(--primary);
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+  }
+  .form-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #4b5563;
+  }
+  .form-group input, .form-group select {
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fff;
+    width: 100%;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+  }
+
+  /* Custom Combo Dropdown for Stock Code */
+  .combo-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .combo-wrap input {
+    padding-right: 28px;
+    text-transform: uppercase;
+  }
+  .combo-arrow {
+    position: absolute;
+    right: 8px;
+    color: #6b7280;
+    font-size: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px;
+  }
+  .combo-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 260px;
+    max-height: 240px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.14);
+    z-index: 100;
+    display: none;
+  }
+  .combo-dropdown.open {
+    display: block;
+  }
+  .combo-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.86rem;
+  }
+  .combo-item:last-child { border-bottom: none; }
+  .combo-item:hover { background: #eff6ff; }
+  .combo-item .c-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .combo-item .c-code {
+    font-weight: 700;
+    color: #1e40af;
+    min-width: 52px;
+  }
+  .combo-item .c-name {
+    color: #1f2937;
+    font-weight: 500;
+  }
+  .combo-item .c-tag {
+    font-size: 0.7rem;
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .combo-empty {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    justify-content: flex-end;
+  }
+
+  /* Filter & Table */
+  .table-panel {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .toolbar {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    background: #fafbfc;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .filters select, .filters input {
+    padding: 7px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 0.875rem;
+    background: #fff;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { background: #e2e8f0; }
+  tr:hover td { background: var(--row-hover); }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .code-badge {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #1e40af;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+  }
+  .note-cell {
+    white-space: normal;
+    min-width: 160px;
+    max-width: 280px;
+    color: #4b5563;
+    font-size: 0.83rem;
+  }
+  tfoot td {
+    background: #f8fafc;
+    font-weight: 700;
+    color: var(--primary);
+    border-top: 2px solid #cbd5e1;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (max-width: 640px) {
+    body { padding: 10px; }
+    header { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>📈 股票股息獲利紀錄表</h1>
+      <p>手動輸入股票代號自動帶出名稱並永久記憶，下次可直接從下拉選單點選</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-light" onclick="exportCSV()">📥 匯出 CSV (Excel)</button>
+      <button class="btn-light" onclick="exportStandaloneHTML()">💾 下載含最新資料的 HTML</button>
+      <button class="btn-light" onclick="resetToOriginal()">🗑️ 清空所有紀錄</button>
+    </div>
+  </header>
+
+  <!-- 統計摘要卡片 -->
+  <div class="summary-grid">
+    <div class="card">
+      <div class="label">目前篩選總股息</div>
+      <div class="value" id="filteredTotal">$0</div>
+      <div class="sub" id="filteredCount">共 0 筆紀錄</div>
+    </div>
+    <div class="card">
+      <div class="label">歷史累積總股息</div>
+      <div class="value" id="grandTotal">$0</div>
+      <div class="sub" id="grandCount">全部年度合計</div>
+    </div>
+    <div class="card">
+      <div class="label">最高股息標的（篩選內）</div>
+      <div class="value" id="topStock" style="font-size:1.35rem;">-</div>
+      <div class="sub" id="topStockAmt">$0</div>
+    </div>
+    <div class="card">
+      <div class="label">平均單筆配息</div>
+      <div class="value" id="avgAmount">$0</div>
+      <div class="sub">依目前篩選計算</div>
+    </div>
+  </div>
+
+  <!-- 各年度總覽 -->
+  <div class="yearly-bar">
+    <h3>📅 各年度股息總覽（點擊可快速篩選）</h3>
+    <div class="year-pills" id="yearPills"></div>
+  </div>
+
+  <!-- 新增 / 編輯表單 -->
+  <div class="form-panel">
+    <h2>
+      <span id="formTitle">➕ 新增股息紀錄</span>
+      <span style="font-size:0.8rem; color:var(--muted); font-weight:400;">輸入新代號與名稱後按「新增紀錄」，系統會自動記憶該股票到下拉選單</span>
+    </h2>
+    <form id="recordForm" onsubmit="handleSave(event)">
+      <input type="hidden" id="editId" value="">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fDate">發放日期 *</label>
+          <input type="date" id="fDate" required>
+        </div>
+        <div class="form-group" id="codeFieldGroup">
+          <label for="fCode">股票代號（輸入或下拉） *</label>
+          <div class="combo-wrap">
+            <input type="text" id="fCode" autocomplete="off" placeholder="輸入代號或點擊選擇" required>
+            <span class="combo-arrow" id="comboArrow" title="展開股票清單">▼</span>
+            <div class="combo-dropdown" id="codeDropdown"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fName">股票名稱 *</label>
+          <input type="text" id="fName" placeholder="自動帶出或手動輸入" required>
+        </div>
+        <div class="form-group">
+          <label for="fShares">股票數 (股) *</label>
+          <input type="number" id="fShares" step="any" min="0" placeholder="例: 1000" required oninput="autoCalcAmount()">
+        </div>
+        <div class="form-group">
+          <label for="fDps">每股分配金額 *</label>
+          <input type="number" id="fDps" step="any" min="0" placeholder="例: 0.55" required oninput="autoCalcAmount()">
+        </div>
+        <div class="form-group">
+          <label for="fAmount">實領金額 (元) *</label>
+          <input type="number" id="fAmount" step="any" min="0" placeholder="自動計算或手動輸入" required>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="fNote">備註</label>
+          <input type="text" id="fNote" placeholder="例: 1月、7月除息（半年配）">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">取消編輯</button>
+        <button type="submit" class="btn-primary" id="submitBtn">＋ 新增紀錄</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 資料列表 -->
+  <div class="table-panel">
+    <div class="toolbar">
+      <div class="filters">
+        <select id="yearFilter" onchange="render()">
+          <option value="ALL">所有年度</option>
+        </select>
+        <select id="stockFilter" onchange="render()">
+          <option value="ALL">所有股票標的</option>
+        </select>
+        <input type="text" id="searchInput" placeholder="搜尋代號、名稱或備註..." oninput="render()">
+      </div>
+      <div style="font-size:0.82rem; color:var(--muted);">
+        💡 點擊表頭可排序；資料與記憶的股票已自動儲存在瀏覽器
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="toggleSort('date')">日期 ↕</th>
+            <th onclick="toggleSort('code')">股票代號 ↕</th>
+            <th onclick="toggleSort('name')">股票名稱 ↕</th>
+            <th class="num" onclick="toggleSort('shares')">股票數 ↕</th>
+            <th class="num" onclick="toggleSort('dps')">每股分配金額 ↕</th>
+            <th class="num" onclick="toggleSort('amount')">金額 ↕</th>
+            <th>備註</th>
+            <th style="text-align:center;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">篩選合計</td>
+            <td class="num" id="footShares">-</td>
+            <td></td>
+            <td class="num" id="footAmount">$0</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="initial-data-script">
+const INITIAL_RECORDS = [];
+const INITIAL_CUSTOM_STOCKS = {};
+</script>
+
+<script>
+const BUILTIN_STOCKS = {
+  '0050': { name: '元大台灣50', note: '1月、7月除息（半年配）' },
+  '0056': { name: '元大高股息', note: '1月、4月、7月、10月除息，次月配息' },
+  '006208': { name: '富邦台50', note: '7月、11月除息（半年配）' },
+  '00713': { name: '元大台灣高息低波', note: '3月、6月、9月、12月除息，次月配息' },
+  '00850': { name: '元大臺灣ESG永續', note: '季配息' },
+  '00878': { name: '國泰永續高股息', note: '2月、5月、8月、11月除息，次月配息' },
+  '00915': { name: '凱基優選高股息30', note: '3月、6月、9月、12月除息' },
+  '00918': { name: '大華優利高填息30', note: '3月、6月、9月、12月除息' },
+  '00919': { name: '群益台灣精選高息', note: '3月、6月、9月、12月除息，次月配息' },
+  '00929': { name: '復華台灣科技優息', note: '月配息' },
+  '00939': { name: '統一台灣高息動能', note: '月配息' },
+  '00940': { name: '元大台灣價值高息', note: '月配息' },
+  '00980A': { name: '主動野村台灣優選', note: '' },
+  '00981A': { name: '主動統一台股增長', note: '' },
+  '00982A': { name: '主動群益台灣強棒', note: '' },
+  '1101': { name: '台泥', note: '' },
+  '1216': { name: '統一', note: '' },
+  '1301': { name: '台塑', note: '' },
+  '1303': { name: '南亞', note: '' },
+  '1802': { name: '台玻', note: '' },
+  '2002': { name: '中鋼', note: '' },
+  '2027': { name: '大成鋼', note: '' },
+  '2301': { name: '光寶科', note: '' },
+  '2303': { name: '聯電', note: '' },
+  '2308': { name: '台達電', note: '' },
+  '2317': { name: '鴻海', note: '' },
+  '2324': { name: '仁寶', note: '' },
+  '2330': { name: '台積電', note: '季配息' },
+  '2356': { name: '英業達', note: '' },
+  '2357': { name: '華碩', note: '' },
+  '2376': { name: '技嘉', note: '' },
+  '2382': { name: '廣達', note: '' },
+  '2412': { name: '中華電', note: '' },
+  '2454': { name: '聯發科', note: '半年配' },
+  '2603': { name: '長榮', note: '' },
+  '2609': { name: '陽明', note: '' },
+  '2615': { name: '萬海', note: '' },
+  '2880': { name: '華南金', note: '' },
+  '2881': { name: '富邦金', note: '' },
+  '2882': { name: '國泰金', note: '' },
+  '2883': { name: '凱基金', note: '' },
+  '2884': { name: '玉山金', note: '' },
+  '2885': { name: '元大金', note: '' },
+  '2886': { name: '兆豐金', note: '' },
+  '2887': { name: '台新金', note: '' },
+  '2890': { name: '永豐金', note: '' },
+  '2891': { name: '中信金', note: '' },
+  '2892': { name: '第一金', note: '' },
+  '3008': { name: '大立光', note: '' },
+  '3034': { name: '聯詠', note: '' },
+  '3231': { name: '緯創', note: '年配息' },
+  '3711': { name: '日月光投控', note: '' },
+  '4938': { name: '和碩', note: '' },
+  '5871': { name: '中租-KY', note: '' },
+  '5880': { name: '合庫金', note: '' },
+  '6669': { name: '緯穎', note: '' }
+};
+
+const STORAGE_KEY = 'stock_dividend_records_blank_v4';
+const CUSTOM_STOCKS_KEY = 'stock_dividend_custom_stocks_v4';
+
+let records = [];
+let customStocks = {};
+let sortField = 'date';
+let sortAsc = false;
+let manualAmountEdited = false;
+let nameAutoFilled = false;
+let noteAutoFilled = false;
+
+function init() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { records = JSON.parse(saved); } catch (e) { records = [...INITIAL_RECORDS]; }
+  } else {
+    records = [...INITIAL_RECORDS];
+    saveToStorage();
+  }
+
+  const savedCustom = localStorage.getItem(CUSTOM_STOCKS_KEY);
+  if (savedCustom) {
+    try { customStocks = JSON.parse(savedCustom); } catch (e) { customStocks = { ...INITIAL_CUSTOM_STOCKS }; }
+  } else {
+    customStocks = { ...INITIAL_CUSTOM_STOCKS };
+    saveCustomStocks();
+  }
+
+  // Also ensure any stock already in records is remembered in customStocks
+  records.forEach(r => {
+    if (r.code && r.name) {
+      customStocks[r.code.toUpperCase()] = { name: r.name, note: r.note || '', userAdded: true };
+    }
+  });
+  saveCustomStocks();
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('fDate').value = today;
+
+  document.getElementById('fAmount').addEventListener('input', () => {
+    manualAmountEdited = true;
+  });
+  document.getElementById('fName').addEventListener('input', () => {
+    nameAutoFilled = false;
+  });
+  document.getElementById('fNote').addEventListener('input', () => {
+    noteAutoFilled = false;
+  });
+
+  setupComboDropdown();
+  updateDropdowns();
+  render();
+}
+
+function saveToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+function saveCustomStocks() {
+  localStorage.setItem(CUSTOM_STOCKS_KEY, JSON.stringify(customStocks));
+}
+
+function getMergedStockMap() {
+  const map = new Map();
+  // Built-in stocks first
+  Object.entries(BUILTIN_STOCKS).forEach(([code, info]) => {
+    map.set(code, { name: info.name, note: info.note || '', userAdded: false });
+  });
+  // User-remembered stocks override or add new entries
+  Object.entries(customStocks).forEach(([code, info]) => {
+    map.set(code, { name: info.name, note: info.note || '', userAdded: true });
+  });
+  return map;
+}
+
+function setupComboDropdown() {
+  const codeInput = document.getElementById('fCode');
+  const dropdown = document.getElementById('codeDropdown');
+  const arrow = document.getElementById('comboArrow');
+  const group = document.getElementById('codeFieldGroup');
+
+  codeInput.addEventListener('focus', () => {
+    renderCodeDropdown(codeInput.value);
+    dropdown.classList.add('open');
+  });
+
+  codeInput.addEventListener('input', () => {
+    autoFillStockName();
+    renderCodeDropdown(codeInput.value);
+    dropdown.classList.add('open');
+  });
+
+  arrow.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (dropdown.classList.contains('open')) {
+      dropdown.classList.remove('open');
+    } else {
+      renderCodeDropdown('');
+      dropdown.classList.add('open');
+      codeInput.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!group.contains(e.target)) {
+      dropdown.classList.remove('open');
+    }
+  });
+}
+
+function renderCodeDropdown(filterText) {
+  const dropdown = document.getElementById('codeDropdown');
+  const q = (filterText || '').trim().toUpperCase();
+  const map = getMergedStockMap();
+
+  // Sort: user-added stocks first, then alphabetical by code
+  const entries = [...map.entries()].sort((a, b) => {
+    if (a[1].userAdded !== b[1].userAdded) return a[1].userAdded ? -1 : 1;
+    return a[0].localeCompare(b[0]);
+  });
+
+  const matched = entries.filter(([code, info]) => {
+    if (!q) return true;
+    return code.includes(q) || info.name.toUpperCase().includes(q);
+  });
+
+  if (matched.length === 0) {
+    dropdown.innerHTML = `<div class="combo-empty">無符合預設標的，請直接輸入名稱，新增後將自動記憶「${q}」</div>`;
+    return;
+  }
+
+  dropdown.innerHTML = matched.map(([code, info]) => `
+    <div class="combo-item" onclick="selectStockFromDropdown('${code}')">
+      <div class="c-left">
+        <span class="c-code">${code}</span>
+        <span class="c-name">${info.name}</span>
+      </div>
+      ${info.userAdded ? '<span class="c-tag">已記憶</span>' : ''}
+    </div>
+  `).join('');
+}
+
+function selectStockFromDropdown(code) {
+  const codeInput = document.getElementById('fCode');
+  const dropdown = document.getElementById('codeDropdown');
+  codeInput.value = code;
+  nameAutoFilled = true;
+  noteAutoFilled = true;
+  autoFillStockName(true);
+  dropdown.classList.remove('open');
+  document.getElementById('fShares').focus();
+}
+
+function autoFillStockName(force = false) {
+  const code = document.getElementById('fCode').value.trim().toUpperCase();
+  const map = getMergedStockMap();
+  const info = map.get(code);
+  const nameEl = document.getElementById('fName');
+  const noteEl = document.getElementById('fNote');
+
+  if (info) {
+    if (force || !nameEl.value || nameAutoFilled) {
+      nameEl.value = info.name;
+      nameAutoFilled = true;
+    }
+    if (force || !noteEl.value || noteAutoFilled) {
+      noteEl.value = info.note || '';
+      noteAutoFilled = true;
+    }
+  } else {
+    // Clear only if previously auto-filled so user can type fresh name
+    if (nameAutoFilled) {
+      nameEl.value = '';
+      nameAutoFilled = false;
+    }
+    if (noteAutoFilled) {
+      noteEl.value = '';
+      noteAutoFilled = false;
+    }
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function formatMoney(num) {
+  return '$' + Number(num || 0).toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function formatNum(num) {
+  return Number(num || 0).toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 4 });
+}
+
+function autoCalcAmount() {
+  if (manualAmountEdited) return;
+  const shares = parseFloat(document.getElementById('fShares').value);
+  const dps = parseFloat(document.getElementById('fDps').value);
+  if (!isNaN(shares) && !isNaN(dps)) {
+    document.getElementById('fAmount').value = Math.round(shares * dps);
+  }
+}
+
+function handleSave(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editId').value;
+  const date = document.getElementById('fDate').value;
+  const code = document.getElementById('fCode').value.trim().toUpperCase();
+  const name = document.getElementById('fName').value.trim();
+  const shares = parseFloat(document.getElementById('fShares').value) || 0;
+  const dps = parseFloat(document.getElementById('fDps').value) || 0;
+  const amount = parseFloat(document.getElementById('fAmount').value) || 0;
+  const note = document.getElementById('fNote').value.trim();
+  const year = parseInt(date.split('-')[0], 10);
+
+  // Remember this stock code & name in customStocks for future dropdown selection
+  const isNewStock = !getMergedStockMap().has(code) || getMergedStockMap().get(code).name !== name;
+  customStocks[code] = { name, note, userAdded: true };
+  saveCustomStocks();
+
+  if (editId) {
+    const idx = records.findIndex(r => r.id === editId);
+    if (idx !== -1) {
+      records[idx] = { id: editId, year, date, code, name, shares, dps, amount, note };
+      showToast('✅ 已更新紀錄並記憶股票代號');
+    }
+    cancelEdit();
+  } else {
+    const newRec = {
+      id: 'rec-' + Date.now() + '-' + Math.floor(Math.random()*1000),
+      year, date, code, name, shares, dps, amount, note
+    };
+    records.push(newRec);
+    showToast(isNewStock ? `✅ 已新增紀錄並自動記憶「${code} ${name}」` : '✅ 已新增一筆股息紀錄');
+    resetFormInputs();
+  }
+
+  saveToStorage();
+  updateDropdowns();
+  render();
+}
+
+function resetFormInputs() {
+  document.getElementById('fCode').value = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fShares').value = '';
+  document.getElementById('fDps').value = '';
+  document.getElementById('fAmount').value = '';
+  document.getElementById('fNote').value = '';
+  manualAmountEdited = false;
+  nameAutoFilled = false;
+  noteAutoFilled = false;
+}
+
+function editRecord(id) {
+  const rec = records.find(r => r.id === id);
+  if (!rec) return;
+  document.getElementById('editId').value = rec.id;
+  document.getElementById('fDate').value = rec.date;
+  document.getElementById('fCode').value = rec.code;
+  document.getElementById('fName').value = rec.name;
+  document.getElementById('fShares').value = rec.shares;
+  document.getElementById('fDps').value = rec.dps;
+  document.getElementById('fAmount').value = rec.amount;
+  document.getElementById('fNote').value = rec.note;
+  manualAmountEdited = true;
+  nameAutoFilled = false;
+  noteAutoFilled = false;
+
+  document.getElementById('formTitle').textContent = '✏️ 編輯股息紀錄';
+  document.getElementById('submitBtn').textContent = '儲存變更';
+  document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+  document.querySelector('.form-panel').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelEdit() {
+  document.getElementById('editId').value = '';
+  document.getElementById('formTitle').textContent = '➕ 新增股息紀錄';
+  document.getElementById('submitBtn').textContent = '＋ 新增紀錄';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  resetFormInputs();
+}
+
+function deleteRecord(id) {
+  if (!confirm('確定要刪除這筆股息紀錄嗎？')) return;
+  records = records.filter(r => r.id !== id);
+  saveToStorage();
+  updateDropdowns();
+  render();
+  showToast('🗑️ 已刪除紀錄');
+}
+
+function toggleSort(field) {
+  if (sortField === field) {
+    sortAsc = !sortAsc;
+  } else {
+    sortField = field;
+    sortAsc = (field === 'code' || field === 'name');
+  }
+  render();
+}
+
+function selectYear(yr) {
+  document.getElementById('yearFilter').value = yr;
+  render();
+}
+
+function updateDropdowns() {
+  const curYear = document.getElementById('yearFilter').value;
+  const curStock = document.getElementById('stockFilter').value;
+
+  const years = [...new Set(records.map(r => r.year))].sort((a, b) => b - a);
+  const yearSelect = document.getElementById('yearFilter');
+  yearSelect.innerHTML = '<option value="ALL">所有年度</option>' +
+    years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+  if (years.map(String).includes(curYear)) yearSelect.value = curYear;
+
+  const stockMap = getMergedStockMap();
+  const sortedCodes = [...stockMap.keys()].sort((a, b) => {
+    const aUser = stockMap.get(a).userAdded;
+    const bUser = stockMap.get(b).userAdded;
+    if (aUser !== bUser) return aUser ? -1 : 1;
+    return a.localeCompare(b);
+  });
+
+  const stockSelect = document.getElementById('stockFilter');
+  stockSelect.innerHTML = '<option value="ALL">所有股票標的</option>' +
+    sortedCodes.map(c => `<option value="${c}">${c} ${stockMap.get(c).name}</option>`).join('');
+  if (sortedCodes.includes(curStock)) stockSelect.value = curStock;
+}
+
+function render() {
+  const yrFilter = document.getElementById('yearFilter').value;
+  const stFilter = document.getElementById('stockFilter').value;
+  const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  const yearTotals = {};
+  let grandTotal = 0;
+  records.forEach(r => {
+    yearTotals[r.year] = (yearTotals[r.year] || 0) + Number(r.amount || 0);
+    grandTotal += Number(r.amount || 0);
+  });
+  const sortedYears = Object.keys(yearTotals).sort((a, b) => a - b);
+  const pillsHtml = `
+    <div class="year-pill ${yrFilter === 'ALL' ? 'active' : ''}" onclick="selectYear('ALL')">
+      <div class="yr">全部年度</div>
+      <div class="amt">${formatMoney(grandTotal)}</div>
+    </div>
+  ` + sortedYears.map(y => `
+    <div class="year-pill ${yrFilter === String(y) ? 'active' : ''}" onclick="selectYear('${y}')">
+      <div class="yr">${y} 年</div>
+      <div class="amt">${formatMoney(yearTotals[y])}</div>
+    </div>
+  `).join('');
+  document.getElementById('yearPills').innerHTML = pillsHtml;
+
+  let filtered = records.filter(r => {
+    if (yrFilter !== 'ALL' && String(r.year) !== yrFilter) return false;
+    if (stFilter !== 'ALL' && r.code !== stFilter) return false;
+    if (kw) {
+      const text = `${r.date} ${r.code} ${r.name} ${r.note}`.toLowerCase();
+      if (!text.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    let vA = a[sortField];
+    let vB = b[sortField];
+    if (typeof vA === 'string') {
+      return sortAsc ? vA.localeCompare(vB) : vB.localeCompare(vA);
+    }
+    return sortAsc ? vA - vB : vB - vA;
+  });
+
+  let filteredSum = 0;
+  let sharesSum = 0;
+  const byStock = {};
+  filtered.forEach(r => {
+    filteredSum += Number(r.amount || 0);
+    sharesSum += Number(r.shares || 0);
+    const key = `${r.code} ${r.name}`;
+    byStock[key] = (byStock[key] || 0) + Number(r.amount || 0);
+  });
+
+  let topName = '-';
+  let topVal = 0;
+  for (const [k, v] of Object.entries(byStock)) {
+    if (v > topVal) {
+      topVal = v;
+      topName = k;
+    }
+  }
+
+  document.getElementById('filteredTotal').textContent = formatMoney(filteredSum);
+  document.getElementById('filteredCount').textContent = `共 ${filtered.length} 筆紀錄`;
+  document.getElementById('grandTotal').textContent = formatMoney(grandTotal);
+  document.getElementById('grandCount').textContent = `全年度共 ${records.length} 筆`;
+  document.getElementById('topStock').textContent = topName;
+  document.getElementById('topStockAmt').textContent = topVal > 0 ? formatMoney(topVal) : '-';
+  document.getElementById('avgAmount').textContent = filtered.length ? formatMoney(Math.round(filteredSum / filtered.length)) : '$0';
+
+  document.getElementById('footShares').textContent = formatNum(sharesSum) + ' 股';
+  document.getElementById('footAmount').textContent = formatMoney(filteredSum);
+
+  const tbody = document.getElementById('tableBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--muted);">尚無股息紀錄，請在上方表單輸入第一筆資料</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => `
+    <tr>
+      <td>${r.date}</td>
+      <td><span class="code-badge">${r.code}</span></td>
+      <td style="font-weight:600;">${r.name}</td>
+      <td class="num">${formatNum(r.shares)}</td>
+      <td class="num">${formatNum(r.dps)}</td>
+      <td class="num" style="font-weight:700; color:var(--primary);">${formatMoney(r.amount)}</td>
+      <td class="note-cell">${r.note || ''}</td>
+      <td style="text-align:center;">
+        <button class="btn-edit" onclick="editRecord('${r.id}')">編輯</button>
+        <button class="btn-danger" onclick="deleteRecord('${r.id}')">刪除</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function exportCSV() {
+  const headers = ['日期', '股票代號', '股票名稱', '股票數', '每股分配金額', '金額', '備註'];
+  const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
+  const rows = sorted.map(r => [
+    r.date,
+    r.code,
+    `"${(r.name || '').replace(/"/g, '""')}"`,
+    r.shares,
+    r.dps,
+    r.amount,
+    `"${(r.note || '').replace(/"/g, '""')}"`
+  ].join(','));
+  const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `股票股息獲利紀錄_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 已匯出 CSV 檔案');
+}
+
+function exportStandaloneHTML() {
+  const docClone = document.documentElement.cloneNode(true);
+  const dataScript = docClone.querySelector('#initial-data-script');
+  dataScript.textContent = `\nconst INITIAL_RECORDS = ${JSON.stringify(records, null, 2)};\nconst INITIAL_CUSTOM_STOCKS = ${JSON.stringify(customStocks, null, 2)};\n`;
+  docClone.querySelector('#tableBody').innerHTML = '';
+  docClone.querySelector('#yearPills').innerHTML = '';
+  docClone.querySelector('#codeDropdown').innerHTML = '';
+  docClone.querySelector('#codeDropdown').classList.remove('open');
+  const htmlStr = '<!DOCTYPE html>\n' + docClone.outerHTML;
+  const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `股票股息獲利紀錄表_${new Date().toISOString().split('T')[0]}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 已下載包含最新紀錄與記憶股票的 HTML 檔');
+}
+
+function resetToOriginal() {
+  if (!confirm('確定要清空瀏覽器中的所有股息紀錄嗎？（已記憶的股票代號仍會保留）')) return;
+  records = [];
+  saveToStorage();
+  updateDropdowns();
+  render();
+  showToast('🗑️ 已清空所有紀錄');
+}
+
+init();
+</script>
+</body>
+</html>
